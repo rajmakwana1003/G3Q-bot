@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G3Q Bot — Admin Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>G3Q Bot Command Center</h1>
+          <p class="subtitle">User, Account &amp; Season Management • Neon PostgreSQL</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>Neon DB Live</span>
+        </div>
+        <button id="refreshBtn" class="btn btn-ghost" title="Refresh all data">
+          <span class="icon">↻</span> Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Grid -->
+    <section class="kpi-grid">
+      <div class="kpi-card glass">
+        <div class="kpi-label">Telegram Users</div>
+        <div class="kpi-value" id="statTotalUsers">0</div>
+        <div class="kpi-sub" id="statActiveUsers">0 active • 0 admins</div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-label">Logged-in G3Q Accounts</div>
+        <div class="kpi-value accent-cyan" id="statTotalAccounts">0</div>
+        <div class="kpi-sub" id="statPlayedAccounts">0 played</div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-label">Total Quiz Seasons</div>
+        <div class="kpi-value accent-emerald" id="statTotalSessions">0</div>
+        <div class="kpi-sub" id="statSubmittedSessions">0 submitted • 0 failed</div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-label">Avg Submit Time</div>
+        <div class="kpi-value accent-amber" id="statAvgTime">0.00s</div>
+        <div class="kpi-sub" id="statActiveWindow">Window: 50.0s – 60.0s</div>
+      </div>
+    </section>
+
+    <!-- Randomized Submit Timer Config -->
+    <section class="timer-panel glass">
+      <div class="timer-header">
+        <div>
+          <h2>⏱️ Randomized Submit Time Range</h2>
+          <p class="muted">Each quiz automatically picks a random submit time strictly between your Min and Max seconds.</p>
+        </div>
+        <div class="timer-badge mono" id="currentRangeBadge">50.0s — 60.0s</div>
+      </div>
+
+      <div class="timer-controls">
+        <div class="input-group">
+          <label for="minSecInput">Min Seconds</label>
+          <input type="number" id="minSecInput" step="0.1" min="1" max="120" value="50" />
+        </div>
+        <div class="range-divider">to</div>
+        <div class="input-group">
+          <label for="maxSecInput">Max Seconds</label>
+          <input type="number" id="maxSecInput" step="0.1" min="1" max="120" value="60" />
+        </div>
+
+        <button id="saveTimerBtn" class="btn btn-primary">Save Time Window</button>
+
+        <div class="presets">
+          <span class="presets-label">Presets:</span>
+          <button class="chip" data-min="50" data-max="60">50s – 60s</button>
+          <button class="chip" data-min="50.1" data-max="55">50.1s – 55s</button>
+          <button class="chip" data-min="52" data-max="58">52s – 58s</button>
+          <button class="chip" data-min="55" data-max="65">55s – 65s</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs-bar">
+      <button class="tab-btn active" data-tab="explorer">👥 Users &amp; Accounts Explorer</button>
+      <button class="tab-btn" data-tab="accounts">📱 All G3Q Accounts</button>
+      <button class="tab-btn" data-tab="sessions">📊 All Quiz Seasons</button>
+    </nav>
+
+    <!-- Tab 1: Users & Accounts Explorer (Drill-down) -->
+    <section id="tab-explorer" class="tab-content active">
+      <div class="explorer-layout">
+        <!-- Left: Users List -->
+        <div class="panel glass">
+          <div class="panel-header">
+            <h3>Telegram Users</h3>
+            <input type="text" id="userSearchInput" class="search-input" placeholder="Search user, @handle, ID..." />
+          </div>
+          <div id="usersList" class="card-list"></div>
+        </div>
+
+        <!-- Right: Selected User's Accounts & Seasons -->
+        <div class="panel glass">
+          <div class="panel-header">
+            <div>
+              <h3 id="explorerDetailTitle">Select a User</h3>
+              <p id="explorerDetailSub" class="muted">Click any user on the left to inspect their logged-in G3Q accounts and all quiz seasons.</p>
+            </div>
+            <div id="explorerUserActions" class="inline-actions"></div>
+          </div>
+          <div id="explorerAccountsArea" class="explorer-body">
+            <div class="empty-state">
+              <div class="empty-icon">👈</div>
+              <p>Choose a Telegram user to view their linked G3Q accounts &amp; seasons.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: All G3Q Accounts -->
+    <section id="tab-accounts" class="tab-content">
+      <div class="panel glass">
+        <div class="panel-header">
+          <h3>All Logged-in G3Q Accounts</h3>
+          <input type="text" id="accountSearchInput" class="search-input" placeholder="Search name, mobile, district, owner..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Mobile</th>
+                <th>Telegram Owner</th>
+                <th>District / Taluka</th>
+                <th>Status</th>
+                <th>Seasons</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="allAccountsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: All Quiz Seasons -->
+    <section id="tab-sessions" class="tab-content">
+      <div class="panel glass">
+        <div class="panel-header">
+          <h3>All Quiz Seasons</h3>
+          <div class="filter-row">
+            <select id="sessionStatusFilter" class="select-input">
+              <option value="">All Statuses</option>
+              <option value="submitted">Submitted</option>
+              <option value="running">Running</option>
+              <option value="failed">Failed</option>
+            </select>
+            <input type="text" id="sessionSearchInput" class="search-input" placeholder="Search account, user, cert ID..." />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Season / Session</th>
+                <th>G3Q Account</th>
+                <th>Telegram User</th>
+                <th>Score</th>
+                <th>Submit Time</th>
+                <th>Random Window</th>
+                <th>Certificate</th>
+                <th>Status</th>
+                <th>Started</th>
+              </tr>
+            </thead>
+            <tbody id="allSessionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Account Seasons Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal glass">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Account Seasons</h3>
+          <p id="modalSub" class="muted"></p>
+        </div>
+        <button id="closeModalBtn" class="btn btn-ghost">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "g3q-telegram-bot",
+  "version": "1.0.0",
+  "description": "G3Q Quiz Telegram Bot with User/Admin Management, Randomized Submit Pacing & Aesthetic Admin Dashboard",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "bot": "node src/bot.js",
+    "admin": "node src/adminServer.js",
+    "db:init": "node src/db/init.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "puppeteer-core": "^25.19.0",
+    "telegraf": "^4.16.3"
+  }
+}
